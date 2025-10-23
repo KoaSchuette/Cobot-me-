@@ -7,11 +7,13 @@ NUMBER_OF_CARDS = 4
 Master_List = None
 model = YOLO("640Best.pt")
 model.to('cuda')
-def annoateframe (frame, model = YOLO("640Best.pt")):
-    results = model.predict(source=frame, conf=0.8, device='cuda', verbose=False)
-    r = results[0]
-    return r.obb
-
+# def annoateframe (frame, model = YOLO("640Best.pt")):
+#     results = model.predict(source=frame, conf=0.8, device='cuda', verbose=False)
+#     r = results[0]
+#     annotated = r.plot()
+#     # return annotated
+#     # return r.obb
+#     return r.obb, annotated
 
 def capture_image(save_path=None, cam_index=0):
     cap = cv2.VideoCapture(cam_index, cv2.CAP_MSMF)
@@ -37,14 +39,13 @@ class card_list:
         self.linked = False
 "Cards list contains amount of inital cards in index 0"
 
-def RecordPos(detections, cards):
+def RecordPos(detections, cards= []):
     """
     Cards is a list that contains the total amount of cards  
     """
     count = 0
-    cards.append(len(detections.conf))
     for i in range(len(detections.conf)):
-        if int(detections[i].cls.item()) == 51:
+        if int(detections[i].cls.item()) == 40:
             new_card = card_list()
             new_card.poly = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
             new_card.ID = count
