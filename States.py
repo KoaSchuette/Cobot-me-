@@ -15,17 +15,17 @@ model.to('cuda')
 #     # return r.obb
 #     return r.obb, annotated
 
-def capture_image(save_path=None, cam_index=0):
-    cap = cv2.VideoCapture(cam_index, cv2.CAP_MSMF)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+# def capture_image(save_path=None, cam_index=0):
+#     cap = cv2.VideoCapture(cam_index, cv2.CAP_MSMF)
+#     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+#     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
-    ret, frame = cap.read()
-    cap.release()
+#     ret, frame = cap.read()
+#     cap.release()
 
-    if not ret:
-        raise RuntimeError("Failed to capture image from camera.")
-    return frame
+#     if not ret:
+#         raise RuntimeError("Failed to capture image from camera.")
+#     return frame
 
     
 
@@ -40,9 +40,6 @@ class card_list:
 "Cards list contains amount of inital cards in index 0"
 
 def RecordPos(detections, cards= []):
-    """
-    Cards is a list that contains the total amount of cards  
-    """
     count = 0
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
@@ -58,21 +55,21 @@ def UpdatePos(detections, cards):
     pass
 
 def Assignment(detections,cards):
-    value_list = None # fist is the value second is poly
+    value_list = None #first is the value second is poly
     for i in range(len(cards)):
-        cards.Linked 
+        cards.Linked =False 
     #updating card_back positions
     for i in range(len(detections.conf)):
-        if detections[i].id == 51:
+        if int(detections[i].cls.item()) == 40:
             poly1 = detections[i].xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
-            ans = (None,None)
+            ans = [None,None]
             for j in range(len(cards)):
-                temp = np.mean(poly1 - cards[j+1].poly)
+                temp = np.mean(poly1 - cards[j].poly)
                 if temp < ans[0] or ans[0] == None:
                     ans[0] = temp
                     ans[1] = j  
-            cards[ans[j+1]].poly = ans[0]
-            cards[ans[j+1]].linked = True
+            cards[ans[j]].poly = ans[0]
+            cards[ans[j]].linked = True
         else:
             value_list.append(detections.cls[i].item())
             value_list.append(detections[i].xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2))
