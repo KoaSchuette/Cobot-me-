@@ -4,14 +4,13 @@ import time
 import torch
 import numpy as np
 import States 
-NUMBER_OF_CARDS = 4
 Current_state = 0
 model = YOLO("640Best.pt")
 model.to('cuda')
 cards = []
-flip_count = 0
-flip1value = None
-flip2value = None
+States.flipdata
+
+
 def main_loop(Current_state, cards):
     # ---------------------------------------------------------- SetUp -------------------------------------------------------------------------
     torch.cuda.empty_cache()
@@ -33,50 +32,16 @@ def main_loop(Current_state, cards):
         if not ret:
             print("couldn't read frame(camera Unplugged?)")
             break
-        results = model.predict(source=frame, conf=0.8, device='cuda', verbose=False)
+        results = model.track(source=frame, conf=0.8, device='cuda',persist=True,tracker = "bytetrack.yaml", verbose=False)
         r = results[0]
         if Current_state == 0:
-            Initilize(r.obb,Current_state, cards)
+            Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:
-            Flipcheck(r.obb,Current_state)
-
-def Initilize(detections, Current_state, cards):
-    Card_count = 0
-    if Card_count != NUMBER_OF_CARDS:
-        print("searching frame")
-        for i in range(len(detections.conf)):
-            if int(detections[i].cls.item()) == 40:
-                Card_count += 1
-    if Card_count == NUMBER_OF_CARDS:
-        cards = States.RecordPos(detections)
-        print("initialization Complete all card detected ")
-        Current_state = 1
-        return
-    return
-def Flipcheck(detections,Current_state, model = YOLO("640Best.pt")):
-    #TODO need to have dummy check so no funny buisness can happend
-    global flip_count
-    global flip1value
-    global flip2value
-    if flip_count == 2:
-        print("2 cards flipped")
-        Current_state = 2
-        return
-    for i in range(len(detections.conf)):
-        if int(detections[i].cls.item()) != 40 and int(detections[i].cls.item()) != flip1value or flip2value :
-            if flip1value == None:
-                flip1value = int(detections[i].cls.item())
-            else:
-                flip2value = int(detections[i].cls.item())
-            flip_count += 1
-            cls_id = int(detections.cls[i].item())
-            cls_name = model.names.get(cls_id, str(cls_id))
-            print(f"you flipped at {cls_name}")
-    return
+            Current_state, cards, States.flipdata = States.Flipcheck(r.obb,Current_state,model,cards, States.flipdata)
 
 
-def Tracker(detections):
-    global cards
+
+def Tracker(detections, cards):
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
             poly1 = detections[i].xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
@@ -87,6 +52,9 @@ def Tracker(detections):
                     ans[0] = temp
                     ans[1] = j  
             cards[ans[j]].poly = ans[0]
+
+# MAIN CODE STARTS HERE
+
 main_loop(Current_state, cards)
 
 
