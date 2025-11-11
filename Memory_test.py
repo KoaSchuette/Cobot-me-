@@ -8,10 +8,10 @@ Current_state = 0
 model = YOLO("640Best.pt")
 model.to('cuda')
 cards = []
-States.flipdata
+flipdata = States.flip()
 
 
-def main_loop(Current_state, cards):
+def main_loop(Current_state, cards, flipdata):
     # ---------------------------------------------------------- SetUp -------------------------------------------------------------------------
     torch.cuda.empty_cache()
     print("Warming up model...")
@@ -37,7 +37,7 @@ def main_loop(Current_state, cards):
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:
-            Current_state, cards, States.flipdata = States.Flipcheck(r.obb,Current_state,model,cards, States.flipdata)
+            Current_state, cards, flipdata = States.Flipcheck(r.obb,Current_state,model,cards, flipdata)
 
 
 
@@ -55,7 +55,7 @@ def Tracker(detections, cards):
 
 # MAIN CODE STARTS HERE
 
-main_loop(Current_state, cards)
+main_loop(Current_state, cards, flipdata)
 
 
 # frame = States.capture_image()

@@ -5,9 +5,8 @@ import torch
 import numpy as np
 NUMBER_OF_CARDS = 3
 Master_List = None
-model = YOLO("640Best.pt")
-model.to('cuda')
-class flipdate:
+
+class flip:
     def __init__(self):
         self.flip1value = None
         self.flip2value = None
@@ -103,41 +102,45 @@ def Assignment(detections,cards):
         pass
 
 
-def Flipcheck(detections,Current_state, model, cards):
+def Flipcheck(detections,Current_state, model, cards, flipdata):
     #TODO need to have dummy check so no funny buisness can happend
     #TODO Get rid of global variables
-    global flip_count
-    global flip1value
-    global flip2value
-    total_detection_id = 0
-    if flip_count == 2:
+    total_detection_id = set()
+    if flipdata.flip_count == 2:
         print("2 cards flipped")
         Current_state = 2
-        return Current_state, cards
+        return Current_state, cards, flipdata
+    # make a set of all the ids of card back on the image
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
-            total_detection_id += (int(detections.id[i].item()))
+            total_detection_id.add(int(detections.id[i].item()))
+    # look through the frame for none card body classes if it finds one find what card back it links to
     for i in range(len(detections.conf)):
-        if int(detections[i].cls.item()) != 40 and int(detections[i].cls.item()) != flip1value or flip2value :
-            total_cards_id = sum(card.YoloID for card in cards if not card.flipped)
-            missing_id = total_cards_id - total_detection_id
-            
-            if flip1value == None:
-                flip1value = int(detections[i].cls.item())
+        cls_id = int(detections[i].cls.item())
+        if cls_id not in (40, flipdata.flip1value, flipdata.flip2value):
+            total_cards_id = [card.YoloID for card in cards if not card.flipped]
+            missing_id = [y for y in total_cards_id if y not in total_detection_id]
+            if flipdata.flip1value == None:
+                flipdata.flip1value = int(detections[i].cls.item())
             else:
-                flip2value = int(detections[i].cls.item())
-            flip_count += 1
-            cls_id = int(detections.cls[i].item())
-            cls_name = model.names.get(cls_id, str(cls_id))
+                flipdata.flip2value = int(detections[i].cls.item())
+            flipdata.flip_count += 1
+
+            cls_name = model.names.get(cls_id, str(cls_id)) # just for print statment none essential
+# TODO need to change how card value is linked to card to poly box overlap to handel two flipps at the same time
+#TODO if there is no overlap we switch to the closest center of mass
+# TODO then cycle through the set some how link missing id to the card
+
+            for 
             for card in cards:
                 if card.YoloID == missing_id:
                     card.flipped = True
                     card.value = cls_id
-                    card.ploy_value = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
+                    card.poly_value = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
             print(f"you flipped at {cls_name} which was card {card.ID}")
-    return Current_state, cards
+    return Current_state, cards, flipdata
 
 def flipback(detections, cards, Current_state, flipdata):
     for i in range(len(detections.conf)):
-        if flipdata.flip1value 
+        if flipdata.flip1value
     
