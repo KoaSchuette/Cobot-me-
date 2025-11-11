@@ -3,6 +3,8 @@ from ultralytics import YOLO
 import time
 import torch
 import numpy as np
+import helper
+import math
 NUMBER_OF_CARDS = 3
 Master_List = None
 
@@ -74,10 +76,16 @@ def RecordPos(detections, cards):
             cards.append(new_card)
     print(cards)
     return cards
-def UpdatePos(detections, cards):
+def UpdatePos(detections, cards): #Use YOLO.ID to update position
     for i in range(len(detections.conf)):
-        pass
-    pass
+        cls_id = int(detections[i].cls.item())
+        if  cls_id !=  40:
+            continue
+        yolo_id = (int(detections.id[i].item()))
+        for card in cards:
+            if card.YoloID == yolo_id:
+                card.poly = (detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2))
+    return cards
 
 def Assignment(detections,cards):
     value_list = None #first is the value second is poly
@@ -86,7 +94,7 @@ def Assignment(detections,cards):
     #updating card_back positions
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
-            poly1 = detections[i].xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
+            poly1 = detections[i].xyxyxyxy[i].cpu().numpy().reshape(4, 2)
             ans = [None,None]
             for j in range(len(cards)):
                 temp = np.mean(poly1 - cards[j].poly)
@@ -97,7 +105,7 @@ def Assignment(detections,cards):
             cards[ans[j]].linked = True
         else:
             value_list.append(detections.cls[i].item())
-            value_list.append(detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2))
+            value_list.append(detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2))
     for i in range(len((value_list/2))):
         pass
 
@@ -118,29 +126,32 @@ def Flipcheck(detections,Current_state, model, cards, flipdata):
     for i in range(len(detections.conf)):
         cls_id = int(detections[i].cls.item())
         if cls_id not in (40, flipdata.flip1value, flipdata.flip2value):
-            total_cards_id = [card.YoloID for card in cards if not card.flipped]
-            missing_id = [y for y in total_cards_id if y not in total_detection_id]
             if flipdata.flip1value == None:
                 flipdata.flip1value = int(detections[i].cls.item())
             else:
                 flipdata.flip2value = int(detections[i].cls.item())
             flipdata.flip_count += 1
-
+            total_cards_id = [card.YoloID for card in cards if not card.flipped]
+            missing_id = [y for y in total_cards_id if y not in total_detection_id]
+            if len(missing_id)> 1:
+                poly_value = detections.xyxyxyxy[i].cpu().numpy().reshape(4,2)
+                cards = helper.Comparisson_method(poly_value, cards, missing_id, cls_id)
+            
             cls_name = model.names.get(cls_id, str(cls_id)) # just for print statment none essential
-# TODO need to change how card value is linked to card to poly box overlap to handel two flipps at the same time
-#TODO if there is no overlap we switch to the closest center of mass
-# TODO then cycle through the set some how link missing id to the card
+# TODO need to change how card value is linked to card to poly box overlap to handel two flipps at the same time DONE
+# TODO if there is no overlap we switch to the closest center of mass DONE
+# TODO then cycle through the set some how link missing id to the card 
+# TESTING IS NOW REQUIRED
 
-            for 
             for card in cards:
                 if card.YoloID == missing_id:
                     card.flipped = True
                     card.value = cls_id
-                    card.poly_value = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
+                    card.poly_value = detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2)
             print(f"you flipped at {cls_name} which was card {card.ID}")
     return Current_state, cards, flipdata
 
-def flipback(detections, cards, Current_state, flipdata):
-    for i in range(len(detections.conf)):
-        if flipdata.flip1value
+# def flipback(detections, cards, Current_state, flipdata):
+#     for i in range(len(detections.conf)):
+#         if flipdata.flip1value
     

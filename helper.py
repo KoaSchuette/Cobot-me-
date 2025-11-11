@@ -1,11 +1,9 @@
 import cv2
 import numpy as np
-
-
-
+import math
 
 def polygon_iou(poly1, poly2):
-    # cv2 expects int32 for contours
+    #
     p1 = np.array(poly1, dtype=np.int32)
     p2 = np.array(poly2, dtype=np.int32)
 
@@ -29,3 +27,52 @@ def polygon_iou(poly1, poly2):
     inter = np.logical_and(mask1, mask2).sum()
     union = np.logical_or(mask1, mask2).sum()
     return inter / (union + 1e-6)
+
+
+def Comparisson_method(poly_value,cards,missing_id,cls_id):
+    invalid = 0
+    missing_id_list = list(missing_id)
+    result = []
+    for id in missing_id_list:
+        for card in cards:
+            if card.YoloID == id:
+                if polygon_iou(poly_value,card.poly) == 0:
+                    result.append(polygon_iou(poly_value,card.poly))
+                    invalid += 1   
+                    continue                             
+        result.append(polygon_iou(poly_value,card.poly))
+    if invalid != len(missing_id_list):
+        index_new = result.index(max(result))
+        
+        for card in cards:
+            if card.YoloID == missing_id_list[index_new]:
+                card.poly_value = poly_value
+                card.value = cls_id
+                card.flipped = True
+                missing_id_list.remove(missing_id_list[index_new])
+                return cards
+    else:
+        return Center_Point_Comparison(cards, poly_value,poly_value, missing_id_list)
+
+def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
+    result = []
+    for id in missing_id_list:
+        for card in cards:
+            if card.YoloID == id:
+                value_center_x = poly_value[:, 0].mean()
+                value_center_y = poly_value[:, 1].mean()
+                card_center_x = card.poly[:,0].mean()
+                card_center_y = card.poly[:,1].mean()
+                x = value_center_x - card_center_x
+                y = value_center_y - card_center_y
+                dist = math.hypot(x,y)
+        result.append(dist)                          
+    index_new = result.index(max(result))
+        
+    for card in cards:
+        if card.YoloID == missing_id_list[index_new]:
+            card.poly_value = poly_value
+            card.value = cls_id
+            card.flipped = True
+            missing_id_list.remove(missing_id_list[index_new])
+            return cards
