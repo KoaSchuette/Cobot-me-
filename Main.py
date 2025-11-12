@@ -38,6 +38,8 @@ def main_loop(Current_state, cards, flipdata):
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:
             Current_state, cards, flipdata = States.Flipcheck(r.obb,Current_state,model,cards, flipdata)
+            cards = States.UpdatePos(r.obb, cards)
+            
 
 
 
@@ -56,3 +58,4 @@ def Tracker(detections, cards):
 # MAIN CODE STARTS HERE
 
 main_loop(Current_state, cards, flipdata)
+
