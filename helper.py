@@ -1,7 +1,9 @@
 import cv2
 import numpy as np
 import math
+from card_list import card_list
 
+# ** NOT IN USE **
 def polygon_iou(poly1, poly2):
     #
     p1 = np.array(poly1, dtype=np.int32)
@@ -37,10 +39,9 @@ def Comparisson_method(poly_value,cards,missing_id,cls_id):
         for card in cards:
             if card.YoloID == id:
                 if polygon_iou(poly_value,card.poly) == 0:
-                    result.append(polygon_iou(poly_value,card.poly))
                     invalid += 1   
                     continue                             
-        result.append(polygon_iou(poly_value,card.poly))
+            result.append(polygon_iou(poly_value,card.poly))
     if invalid != len(missing_id_list):
         index_new = result.index(max(result))
         
@@ -51,8 +52,8 @@ def Comparisson_method(poly_value,cards,missing_id,cls_id):
                 card.flipped = True
                 missing_id_list.remove(missing_id_list[index_new])
                 return cards
-    else:
-        return Center_Point_Comparison(cards, poly_value,poly_value, missing_id_list)
+        else:
+            return Center_Point_Comparison(cards, poly_value,poly_value, missing_id_list)
 
 def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
     result = []
@@ -67,7 +68,7 @@ def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
                 y = value_center_y - card_center_y
                 dist = math.hypot(x,y)
         result.append(dist)                          
-    index_new = result.index(max(result))
+    index_new = result.index(min(result))
         
     for card in cards:
         if card.YoloID == missing_id_list[index_new]:
@@ -75,4 +76,17 @@ def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
             card.value = cls_id
             card.flipped = True
             missing_id_list.remove(missing_id_list[index_new])
+
             return cards
+def RecordPos(detections, cards):
+    count = 0
+    for i in range(len(detections.conf)):
+        if int(detections[i].cls.item()) == 40:
+            new_card = card_list()
+            new_card.poly = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
+            new_card.ID = count
+            new_card.YoloID = int(detections.id[i].item()) if detections.id is not None else 0
+            count += 1
+            cards.append(new_card)
+    print(cards)
+    return cards

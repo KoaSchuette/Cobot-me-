@@ -8,10 +8,10 @@ Current_state = 0
 model = YOLO("640Best.pt")
 model.to('cuda')
 cards = []
-flipdata = States.flip()
 
 
-def main_loop(Current_state, cards, flipdata):
+
+def main_loop(Current_state, cards):
     # ---------------------------------------------------------- SetUp -------------------------------------------------------------------------
     torch.cuda.empty_cache()
     print("Warming up model...")
@@ -26,13 +26,14 @@ def main_loop(Current_state, cards, flipdata):
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
     cap.set(cv2.CAP_PROP_FPS, 30)  # FPS Request
     print("Camera Ready")
+    flipdata = States.flip()
     # ---------------------------------------------------------- Main Loop -------------------------------------------------------------------------
     while True:
         ret, frame = cap.read()
         if not ret:
             print("couldn't read frame(camera Unplugged?)")
             break
-        results = model.track(source=frame, conf=0.8, device='cuda',persist=True,tracker = "bytetrack.yaml", verbose=False)
+        results = model.track(source=frame, conf=0.8, device='cuda',persist=True,tracker = "botsort.yaml", verbose=False)
         r = results[0]
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
@@ -57,5 +58,5 @@ def Tracker(detections, cards):
 
 # MAIN CODE STARTS HERE
 
-main_loop(Current_state, cards, flipdata)
+main_loop(Current_state, cards)
 

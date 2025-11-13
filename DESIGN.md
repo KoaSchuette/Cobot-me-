@@ -20,3 +20,14 @@ State Machine
             - when card is flipped back ensure new YOLO.ID is updated to the card in cards list
         Update POS
     State 3 (ROBOT TURN) -> Chloe code
+
+
+    array([[      558.7,      250.95],
+       [     596.72,      250.85],
+       [     596.61,       211.3],
+       [      558.6,       211.4]], dtype=float32)
+
+    array([[     710.63,      421.82],
+       [     830.35,      325.13],
+       [     667.71,      123.75],
+       [     547.98,      220.44]], dtype=float32)
