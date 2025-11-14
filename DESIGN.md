@@ -3,6 +3,8 @@ State Machine
     - take photo
     - Run phot through model
     - * ADD funny busy checker that run and validates the master list after each frame to make sure our data matches note will only run after Initialize
+    - * ADD the ability to remove all sates but initialize so that not matter what you do the robot can keep up
+        this means if you flip more card by accident it does not care it just remebers
     State 0
         Initialize
             - Record all initial POS and YOLO IDs
@@ -22,12 +24,3 @@ State Machine
     State 3 (ROBOT TURN) -> Chloe code
 
 
-    array([[      558.7,      250.95],
-       [     596.72,      250.85],
-       [     596.61,       211.3],
-       [      558.6,       211.4]], dtype=float32)
-
-    array([[     710.63,      421.82],
-       [     830.35,      325.13],
-       [     667.71,      123.75],
-       [     547.98,      220.44]], dtype=float32)

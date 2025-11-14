@@ -8,7 +8,9 @@ Master_List = None
 class flip:
     def __init__(self):
         self.flip1value = None
+        self.card1 = None
         self.flip2value = None
+        self.card2 = None
         self.flip_count = 0
 
 
@@ -63,6 +65,7 @@ def Flipcheck(detections,Current_state, model, cards, flipdata):
     total_detection_id = set()
     if flipdata.flip_count == 2:
         print("2 cards flipped")
+        flipdata.flip_count = 0
         Current_state = 2
         return Current_state, cards, flipdata
     # make a set of all the ids of card back on the image
@@ -83,25 +86,70 @@ def Flipcheck(detections,Current_state, model, cards, flipdata):
             if len(missing_id)> 1:
                 missing_id_list = list(missing_id)
                 poly_value = detections.xyxyxyxy[i].cpu().numpy().reshape(4,2)
-                cards = helper.Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id)
+                print("detected two cards were flipped simultaneously")
+                index_new = helper.Center_Point_Comparison(cards, poly_value, missing_id_list)
+                for card in cards:
+                    if card.YoloID == missing_id_list[index_new]:
+                        if flipdata.card1 == None:
+                            flipdata.card1 = card.ID
+                        else:
+                            flipdata.card2 = card.ID
+                        card.poly_value = poly_value
+                        card.value = cls_id
+                        card.flipped = True
+                        missing_id_list.remove(missing_id_list[index_new])
+                        cls_name = model.names.get(cls_id, str(cls_id))
+                        print(f"you flipped at {cls_name} which was card {card.ID}")
             else: #if only one card is flipped at a time we can just update instantly
                 missing_id_int, = missing_id
                 for card in cards:
                     if card.YoloID == missing_id_int:
+                        if flipdata.card1 == None:
+                            flipdata.card1 = card.Yolo.ID
+                        else:
+                            flipdata.card2 = card.YoloID
                         card.flipped = True
                         card.value = cls_id
                         card.poly_value = detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2)
-                    cls_name = model.names.get(cls_id, str(cls_id))
-                    print(f"you flipped at {cls_name} which was card {card.ID}")
-             # just for print statment none essential
-# TODO need to change how card value is linked to card to poly box overlap to handel two flipps at the same time DONE
-# TODO if there is no overlap we switch to the closest center of mass DONE
-# TODO then cycle through the set some how link missing id to the card 
-# TESTING IS NOW REQUIRED
-            
+                        cls_name = model.names.get(cls_id, str(cls_id))
+                        print(f"you flipped at {cls_name} which was card {card.ID}")            
     return Current_state, cards, flipdata
 
-# def flipback(detections, cards, Current_state, flipdata):
-#     for i in range(len(detections.conf)):
-#         if flipdata.flip1value
-    
+
+
+def flipback(detections, cards, Current_state, flipdata):
+    if flipdata.flip_count == 2:
+        flipdata.__init__()
+        Current_state = 3
+        return Current_state, cards, flipdata
+    classes = {int(c) for c in detections.cls}
+    content1 = flipdata.flip1value not in classes
+    content2 = flipdata.flip2value not in classes
+    if content1 ^ content2 != None:
+        detection_ids = [int(detections.id.item()) for detection in detections if int(detection.cls.item()) == 40 ]
+        existing_ids = {card.YoloID for card in cards if not card.flipped}
+        new_ids = [id_ for id_ in detection_ids if id_ not in existing_ids]
+        if content1 != None:
+            cards[flipdata.card1].YoloID, = new_ids
+            cards[flipdata.card1].flipped = False
+            flipdata.flip_count += 1
+        if content2 != None:
+            cards[flipdata.card2].YoloID, = new_ids
+            cards[flipdata.card2].flipped = False 
+            flipdata.flip_count += 1
+    elif (content1 and content2 != None) and (flipdata.flip_count == 0):
+        detection_ids = [int(detections.id.item()) for detection in detections if int(detection.cls.item()) == 40 ]
+        existing_ids = {card.YoloID for card in cards if not card.flipped}
+        new_ids = [id_ for id_ in detection_ids if id_ not in existing_ids]
+        for i in range(len(detections.conf)):
+            if int(detections.id.item()) in new_ids:
+                poly_value = detections.xyxyxyxy[i].cpu().numpy().reshape(4,2)
+                index_new = helper.Center_Point_Comparison(cards, poly_value, new_ids,)
+                for card in cards:
+                    if card.YoloID == new_ids[index_new]:
+                        card.poly_value = poly_value
+                        card.flipped = False
+        flipdata.flip_count = 2
+    return Current_state, cards, flipdata                
+        
+            

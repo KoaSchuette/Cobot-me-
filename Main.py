@@ -3,7 +3,8 @@ from ultralytics import YOLO
 import time
 import torch
 import numpy as np
-import States 
+import States
+import helper
 Current_state = 0
 model = YOLO("640Best.pt")
 model.to('cuda')
@@ -35,11 +36,16 @@ def main_loop(Current_state, cards):
             break
         results = model.track(source=frame, conf=0.8, device='cuda',persist=True,tracker = "botsort.yaml", verbose=False)
         r = results[0]
+        annotated_frame = frame.copy
+        if Current_state > 0:
+            helper.Display()
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:
             Current_state, cards, flipdata = States.Flipcheck(r.obb,Current_state,model,cards, flipdata)
             cards = States.UpdatePos(r.obb, cards)
+        elif Current_state ==2:
+             Current_state, cards, flipdata = States.Flipback()
             
 
 

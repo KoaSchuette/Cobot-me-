@@ -1,0 +1,7 @@
+Flip back
+
+We know what cards are flipped over so when there value disapears we can link it to larger cards
+use the same center of mass tecnique if both cards are flipped at the same time 
+
+Need to search through the detections to find if the flipped data is missing 
+-what is the best way to know when a card is flipped back over

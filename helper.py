@@ -55,7 +55,7 @@ def Comparisson_method(poly_value,cards,missing_id,cls_id):
         else:
             return Center_Point_Comparison(cards, poly_value,poly_value, missing_id_list)
 
-def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
+def Center_Point_Comparison(cards, poly_value, missing_id_list):
     result = []
     for id in missing_id_list:
         for card in cards:
@@ -69,15 +69,7 @@ def Center_Point_Comparison(cards, poly_value, missing_id_list, cls_id):
                 dist = math.hypot(x,y)
         result.append(dist)                          
     index_new = result.index(min(result))
-        
-    for card in cards:
-        if card.YoloID == missing_id_list[index_new]:
-            card.poly_value = poly_value
-            card.value = cls_id
-            card.flipped = True
-            missing_id_list.remove(missing_id_list[index_new])
-
-            return cards
+    return index_new
 def RecordPos(detections, cards):
     count = 0
     for i in range(len(detections.conf)):
@@ -90,3 +82,7 @@ def RecordPos(detections, cards):
             cards.append(new_card)
     print(cards)
     return cards
+
+def Display(cards):
+    
+    
