@@ -10,9 +10,11 @@ class card_list:
         self.poly_value = None
         self.flipped = False
         self.linked = False
+        self.display_poly = None
     def __repr__(self):
         poly_str = ""
         poly_value_str = ""
+        display_poly_str = ""
         if isinstance(self.poly, np.ndarray):
             poly_str = "\n        " + "\n        ".join([f"({x}, {y})" for x, y in self.poly])
         else:
@@ -21,7 +23,10 @@ class card_list:
             poly_value_str = "\n        " + "\n        ".join([f"({x}, {y})" for x, y in self.poly_value])
         else:
             poly_value_str = str(self.poly_value)
-        
+        if isinstance(self.display_poly, np.ndarray):
+            display_poly_str = "\n        " + "\n        ".join([f"({x}, {y})" for x, y in self.display_poly])
+        else:
+            display_poly_str = str(self.display_poly)
         return (
             f"card_list(\n"
             f"    ID={self.ID},\n"
@@ -33,5 +38,6 @@ class card_list:
             f"    linked={self.linked},\n"
             f"    poly={poly_str}\n"
             f"    poly_value={poly_value_str}\n"
+            f"    display_poly={display_poly_str}\n"
             f")"
         )

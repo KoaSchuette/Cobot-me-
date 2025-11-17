@@ -67,7 +67,7 @@ def Center_Point_Comparison(cards, poly_value, missing_id_list):
                 x = value_center_x - card_center_x
                 y = value_center_y - card_center_y
                 dist = math.hypot(x,y)
-        result.append(dist)                          
+                result.append(dist)                          
     index_new = result.index(min(result))
     return index_new
 def RecordPos(detections, cards):
@@ -75,7 +75,8 @@ def RecordPos(detections, cards):
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
             new_card = card_list()
-            new_card.poly = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
+            new_card.poly = detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2)
+            new_card.display_poly = detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
             new_card.ID = count
             new_card.YoloID = int(detections.id[i].item()) if detections.id is not None else 0
             count += 1
@@ -83,6 +84,13 @@ def RecordPos(detections, cards):
     print(cards)
     return cards
 
-def Display(cards):
-    
-    
+def Display(cards, annotated_frame):
+    for card in cards:
+        cv2.polylines(annotated_frame, [card.display_poly], isClosed=True, color=(255,0,0), thickness =2)
+        x_min, y_min = card.display_poly[:,0].min(), card.display_poly[:,1].min()
+        text = f"ID:{card.ID} {card.value}"
+        (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
+        cv2.rectangle(annotated_frame, (x_min, y_min - th - 6), (x_min + tw + 6, y_min), (255,0,0), -1)
+        cv2.putText(annotated_frame, text, (x_min + 3, y_min - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,0), 2)
+        cv2.imshow("Please dont Hang",annotated_frame)
+        cv2.waitKey(1)

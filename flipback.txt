@@ -2,6 +2,12 @@ Flip back
 
 We know what cards are flipped over so when there value disapears we can link it to larger cards
 use the same center of mass tecnique if both cards are flipped at the same time 
+** CHANGE ** 
+waiting for th value to disapear will cause issues since the card will not be flipped fully over yet leading to a trigger of flipping but not new card bad to link
+thus we wait for a new unregistered yolo.ID to apear that is class 40
+
+
+
 
 Need to search through the detections to find if the flipped data is missing 
 -what is the best way to know when a card is flipped back over

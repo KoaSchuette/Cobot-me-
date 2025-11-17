@@ -22,7 +22,7 @@ def main_loop(Current_state, cards):
     print("Model ready")
     print("Loading Camera Buffer")
     cap = cv2.VideoCapture(0, cv2.CAP_MSMF)
-    cap.set(cv2.CAP_PROP_BUFFERSIZE, 5)  # buffer to get latest frames
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # buffer to get latest frames
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)  # Resolution Request
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
     cap.set(cv2.CAP_PROP_FPS, 30)  # FPS Request
@@ -36,16 +36,17 @@ def main_loop(Current_state, cards):
             break
         results = model.track(source=frame, conf=0.8, device='cuda',persist=True,tracker = "botsort.yaml", verbose=False)
         r = results[0]
-        annotated_frame = frame.copy
+        annotated_frame = frame.copy()
         if Current_state > 0:
-            helper.Display()
+            helper.Display(cards, annotated_frame)
+            cards = States.UpdatePos(r.obb, cards)
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:
             Current_state, cards, flipdata = States.Flipcheck(r.obb,Current_state,model,cards, flipdata)
-            cards = States.UpdatePos(r.obb, cards)
         elif Current_state ==2:
-             Current_state, cards, flipdata = States.Flipback()
+            Current_state, cards, flipdata = States.Flipback(r.obb, cards, Current_state, flipdata)
+
             
 
 
