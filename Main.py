@@ -39,7 +39,7 @@ def main_loop(Current_state, cards):
         annotated_frame = frame.copy()
         if Current_state > 0:
             helper.Display(cards, annotated_frame)
-            cards = States.UpdatePos(r.obb, cards)
+            cards = helper.UpdatePos(r.obb, cards)
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:

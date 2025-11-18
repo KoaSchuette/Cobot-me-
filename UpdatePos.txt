@@ -1,0 +1,7 @@
+need to make some changes
+when a card is flipp want to be able to calculate the card back relative position and use it instead this only be 
+useful for the same time flipping as we can just asume when they flip one at a time
+
+how to calculate the card back pos when its flipped on value side
+use the slope of the slide of the value detections calculate the other two unknown positions
+

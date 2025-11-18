@@ -6,8 +6,11 @@ class card_list:
         self.YoloID = None
         self.matched = None
         self.poly = None
+        self.predict_poly = None
         self.value = None
         self.poly_value = None
+        self.poly_value2 = None
+        self.valueID = [None, None]
         self.flipped = False
         self.linked = False
         self.display_poly = None
