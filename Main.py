@@ -1,6 +1,5 @@
 import cv2
 from ultralytics import YOLO
-import time
 import torch
 import numpy as np
 import States
@@ -38,8 +37,8 @@ def main_loop(Current_state, cards):
         r = results[0]
         annotated_frame = frame.copy()
         if Current_state > 0:
-            helper.Display(cards, annotated_frame)
             cards = helper.UpdatePos(r.obb, cards)
+            helper.Display(cards, annotated_frame)   
         if Current_state == 0:
             Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
         elif Current_state == 1:

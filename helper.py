@@ -101,7 +101,8 @@ def Display(cards, annotated_frame):
         
 def UpdatePos(detections, cards): #Use YOLO.ID to update position
     # TODO NEED TO UPDATE THIS SO ONE ITS ON THE HELPER FILE AND IT UPDATES VALUE POS WHEN THE ARE FLIPPED
-    # may need to add two value poly to the class so that they can both be update we will only use the first one for calculations to reduce complexity     
+    # may need to add two value poly to the class so that they can both be update we will only use the first one for calculations to reduce complexity
+    # need to fix this   
     for i in range(len(detections.conf)):
         cls_id = int(detections[i].cls.item())
         Yolo_id = int(detections[i].id.item())
