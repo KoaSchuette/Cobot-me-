@@ -1,0 +1,6 @@
+Need to make a pipeline class to combine everythign
+    - this will require an record pos/ initialize function rework
+
+Bully testing -> more bugs
+
+turn it into an engine so no state machine is need to play other games

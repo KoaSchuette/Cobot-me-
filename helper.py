@@ -3,59 +3,11 @@ import numpy as np
 import math
 from card_list import card_list
 
-# ** NOT IN USE **
-def polygon_iou(poly1, poly2):
-    #
-    p1 = np.array(poly1, dtype=np.int32)
-    p2 = np.array(poly2, dtype=np.int32)
-
-    # create masks big enough to hold both polygons
-    min_x = min(p1[:,0].min(), p2[:,0].min())
-    min_y = min(p1[:,1].min(), p2[:,1].min())
-    max_x = max(p1[:,0].max(), p2[:,0].max())
-    max_y = max(p1[:,1].max(), p2[:,1].max())
-
-    size = (max_y - min_y + 1, max_x - min_x + 1)
-    mask1 = np.zeros(size, dtype=np.uint8)
-    mask2 = np.zeros(size, dtype=np.uint8)
-
-    # shift polygons so they fit inside mask
-    p1_shift = p1 - [min_x, min_y]
-    p2_shift = p2 - [min_x, min_y]
-
-    cv2.fillPoly(mask1, [p1_shift], 1)
-    cv2.fillPoly(mask2, [p2_shift], 1)
-
-    inter = np.logical_and(mask1, mask2).sum()
-    union = np.logical_or(mask1, mask2).sum()
-    return inter / (union + 1e-6)
-
-
-def Comparisson_method(poly_value,cards,missing_id,cls_id):
-    invalid = 0
-    missing_id_list = list(missing_id)
-    result = []
-    for id in missing_id_list:
-        for card in cards:
-            if card.YoloID == id:
-                if polygon_iou(poly_value,card.poly) == 0:
-                    invalid += 1   
-                    continue                             
-            result.append(polygon_iou(poly_value,card.poly))
-    if invalid != len(missing_id_list):
-        index_new = result.index(max(result))
-        
-        for card in cards:
-            if card.YoloID == missing_id_list[index_new]:
-                card.poly_value = poly_value
-                card.value = cls_id
-                card.flipped = True
-                missing_id_list.remove(missing_id_list[index_new])
-                return cards
-        else:
-            return Center_Point_Comparison(cards, poly_value,poly_value, missing_id_list)
-
 def Center_Point_Comparison(cards, poly_value, missing_id_list):
+    """
+    Takes an unknown poly and links to the missing_id/ the ID the disapeared when a flip happened
+    
+    """
     result = []
     for id in missing_id_list:
         for card in cards:
@@ -71,7 +23,8 @@ def Center_Point_Comparison(cards, poly_value, missing_id_list):
                 break                          
     index_new = result.index(min(result))
     return index_new
-def RecordPos(detections, cards):
+def RecordPos(detections, cards, model):
+    card_list.model = model
     count = 0
     for i in range(len(detections.conf)):
         if int(detections[i].cls.item()) == 40:
@@ -89,7 +42,13 @@ def Display(cards, annotated_frame):
     for card in cards:
         if card.flipped:
             # need to add the poly_values bounding box
-            pass
+            poly_val = card.poly_value.astype(int)
+            cv2.polylines(annotated_frame, [poly_val], isClosed=True,color=(0,255,0), thickness=2)
+            x_min, y_min = poly_val[:,0].min(), poly_val[:,1].min()
+            text = f"ID:{card.ID}{card.value}"
+            (tw, th), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
+            cv2.rectangle(annotated_frame, (x_min, y_min - th - 6), (x_min + tw + 6, y_min), (255,0,0), -1)
+            cv2.putText(annotated_frame, text, (x_min + 3, y_min - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,0,0), 2)
         cv2.polylines(annotated_frame, [card.display_poly], isClosed=True, color=(255,0,0), thickness =2)
         x_min, y_min = card.display_poly[:,0].min(), card.display_poly[:,1].min()
         text = f"ID:{card.ID} {card.value}"
@@ -99,24 +58,66 @@ def Display(cards, annotated_frame):
         cv2.imshow("Visual Display",annotated_frame)
         cv2.waitKey(1)
         
-def UpdatePos(detections, cards): #Use YOLO.ID to update position
-    # TODO NEED TO UPDATE THIS SO ONE ITS ON THE HELPER FILE AND IT UPDATES VALUE POS WHEN THE ARE FLIPPED
-    # may need to add two value poly to the class so that they can both be update we will only use the first one for calculations to reduce complexity
-    # need to fix this   
+def UpdatePos(detections, cards): #Use YOLO.ID to update position   
     for i in range(len(detections.conf)):
         cls_id = int(detections[i].cls.item())
         Yolo_id = int(detections[i].id.item())
         poly = detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2)
         for card in cards:
-            if card.flipped:
-                if Yolo_id == card.valueID[0] and card.valueID[1] == None:#link the other value detection to the card this is done after flip detect just is case it is not visable
+            if card.miss_count > 3:
+                detection_ids = {int(d.id.item()) for d in detections}    
+                known_ids = {(
+                        card.valueID[0] if card.flipped else card.YoloID,
+                        card.valueID[1] if card.flipped else None)
+                        for card in cards}
+                new_id = known_ids-detection_ids
+                new_id = list(new_id)
+                # need to make a new function to link the new yolo ID to the 
+            if cls_id != 40:
+                if card.valueID[0] == Yolo_id  and card.valueID[1] == None:#link the other value detection to the card this is done after flip detect just is case it is not visable
                     matching_ids = {int(detection.id.item()) for detection in detections if int(detection.cls.item()) == card.value }
-                    card.value[1], = (matching_ids-{card.valueID[0]})
-                if Yolo_id == card.valueID[0]:
-                    card.polyvalue = poly
-                elif Yolo_id == card.valueID[1]:
-                    card.polyvalue2 = poly
-            if card.YoloID == Yolo_id:
-                card.poly = (detections.xyxyxyxy[i].cpu().numpy().reshape(4, 2))
-                card.display_poly = (detections.xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2))
+                    matching_detection = (matching_ids-{card.valueID[0]})
+                    if len(matching_detection) == 1:
+                        card.valueID[1], = matching_detection
+                if card.valueID[0] == Yolo_id:
+                    card.poly_value = poly
+                    card.miss_count = 0
+                    break
+                elif card.valueID[1] == Yolo_id:
+                    card.poly_value2 = poly
+                    card.miss_count = 0
+                    break
+            elif card.YoloID == Yolo_id:
+                card.poly = poly
+                card.display_poly = poly.astype(int)
+                card.miss_count = 0
+                break
+            card.miss_count += 1
+            
     return cards
+def Update_YoloID(detections, cards):
+    
+
+                
+            
+
+
+# PLEASE IMPLETMENT THIS ONCE UPDATE POS IS DONE
+def Set_Data_Flipcheck(cards, missing_id, flipdata, poly_value, Yolo_id, model, cls_id):
+    for card in cards:
+        if card.YoloID == missing_id:
+            if flipdata.card1 == None:
+                flipdata.card1 = card.ID
+            else:
+                flipdata.card2 == card.ID
+            card.poly_value = poly_value
+            card.value[0] = Yolo_id
+            card.flipped = True
+            card.value = cls_id
+            print(f"you flipped at {card.value_name} which was card {card.ID}")
+            return cards
+            
+            # i would like to store the cls name as well as the value in the data class so adding a automatic way to add to do this 
+            # coming back to this later to clean up flipdata code
+            
+            

@@ -4,15 +4,15 @@ import torch
 import numpy as np
 import States
 import helper
-Current_state = 0
-model = YOLO("640Best.pt")
-model.to('cuda')
-cards = []
 
 
 
-def main_loop(Current_state, cards):
+def main_loop():
     # ---------------------------------------------------------- SetUp -------------------------------------------------------------------------
+    Current_state = 0
+    model = YOLO("640Best.pt")
+    model.to('cuda')
+    cards = []
     torch.cuda.empty_cache()
     print("Warming up model...")
     dummy_frame = torch.zeros((1, 3, 960, 960)).cuda()
@@ -40,29 +40,13 @@ def main_loop(Current_state, cards):
             cards = helper.UpdatePos(r.obb, cards)
             helper.Display(cards, annotated_frame)   
         if Current_state == 0:
-            Current_state, cards  = States.Initilize(r.obb,Current_state, cards)
+            Current_state, cards  = States.Initilize(r.obb,Current_state, cards, model)
         elif Current_state == 1:
             Current_state, cards, flipdata = States.Flipcheck(r.obb,Current_state,model,cards, flipdata)
         elif Current_state ==2:
             Current_state, cards, flipdata = States.Flipback(r.obb, cards, Current_state, flipdata)
 
-            
-
-
-
-def Tracker(detections, cards):
-    for i in range(len(detections.conf)):
-        if int(detections[i].cls.item()) == 40:
-            poly1 = detections[i].xyxyxyxy[i].cpu().numpy().astype(int).reshape(4, 2)
-            ans = (None,None)
-            for j in range(len(cards)):
-                temp = np.mean(poly1 - cards[j].poly)
-                if temp < ans[0] or ans[0] == None:
-                    ans[0] = temp
-                    ans[1] = j  
-            cards[ans[j]].poly = ans[0]
-
 # MAIN CODE STARTS HERE
 
-main_loop(Current_state, cards)
+main_loop()
 
